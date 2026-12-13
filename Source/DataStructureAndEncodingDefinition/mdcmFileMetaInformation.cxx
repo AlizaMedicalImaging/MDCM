@@ -382,7 +382,7 @@ ReadExplicitDataElement(std::istream & is, ExplicitDataElement & de)
     vl.template Read16<TSwap>(is);
   }
   // Read the Value
-  ByteValue * bv = nullptr;
+  SmartPointer<ByteValue> bv;
   if (vr == VR::SQ)
   {
     assert(0 && "Should not happen");
@@ -439,7 +439,7 @@ ReadImplicitDataElement(std::istream & is, ImplicitDataElement & de)
     assert(0 && "Should not happen");
     return false;
   }
-  ByteValue * bv;
+  SmartPointer<ByteValue> bv;
   if (vl.IsUndefined())
   {
     assert(0 && "Should not happen");
