@@ -150,7 +150,7 @@ typedef struct
 
 #define GET_BITS(nbits) (((int)(get_buffer >> (bits_left -= (nbits)))) & ((1 << (nbits)) - 1))
 
-#define PEEK_BITS(nbits) (((int)(get_buffer >> (bits_left - (nbits)))) & ((1 << (nbits)) - 1))
+#define PEEK_BITS(nbits) (bits_left >= (nbits) ? ((int)(get_buffer >> (bits_left - (nbits))) & ((1 << (nbits)) - 1)) : 0)
 
 #define DROP_BITS(nbits) (bits_left -= (nbits))
 
@@ -195,7 +195,12 @@ jpeg_fill_bit_buffer
         goto slowlabel;                                                                                                \
       }                                                                                                                \
     }                                                                                                                  \
+    /* Avoid the lookahead subtraction unless at least 8 bits are present. */                                          \
+    if (bits_left < HUFF_LOOKAHEAD)                                                                                    \
+      goto slowlabel;                                                                                                  \
     look = PEEK_BITS(HUFF_LOOKAHEAD);                                                                                  \
+    if (look < 0 || look >= (int)(sizeof(htbl->look_nbits) / sizeof(htbl->look_nbits[0])))                             \
+      goto slowlabel;                                                                                                  \
     if ((nb = htbl->look_nbits[look]) != 0)                                                                            \
     {                                                                                                                  \
       DROP_BITS(nb);                                                                                                   \
@@ -239,7 +244,12 @@ jpeg_huff_decode JPP((bitread_working_state * state,
         goto slowlabel;                                                                                                \
       }                                                                                                                \
     }                                                                                                                  \
+    /* Avoid the lookahead subtraction unless at least 8 bits are present. */                                          \
+    if (bits_left < HUFF_LOOKAHEAD)                                                                                    \
+      goto slowlabel;                                                                                                  \
     look = PEEK_BITS(HUFF_LOOKAHEAD);                                                                                  \
+    if (look < 0 || look >= (int)(sizeof(htbl->look_nbits) / sizeof(htbl->look_nbits[0])))                             \
+      goto slowlabel;                                                                                                  \
     if ((nb = htbl->look_nbits[look]) != 0)                                                                            \
     {                                                                                                                  \
       DROP_BITS(nb);                                                                                                   \
