@@ -27,8 +27,7 @@
 #include "mdcmDataSet.h"
 #include "mdcmExplicitDataElement.h"
 #include "mdcmSwapper.h"
-
-#define MDCM_VALIDATE_LENGTH
+#include "mdcmSettings.h"
 
 namespace mdcm
 {
@@ -342,7 +341,7 @@ CSAHeader::LoadFromDataElement(const DataElement & de)
       assert(item_xx[2] == 77 || item_xx[2] == 205);
       const uint32_t len = item_xx[1]; // 2nd element
       assert(item_xx[0] == item_xx[1] && item_xx[1] == item_xx[3]);
-#ifdef MDCM_VALIDATE_LENGTH
+      if (Settings::GetCheckLength())
       {
         const uint32_t dummy_len = (4 - len % 4) % 4;
         const std::streamoff cur = ss.tellg();
@@ -358,7 +357,6 @@ CSAHeader::LoadFromDataElement(const DataElement & de)
           return false;
         }
       }
-#endif
       if (len != 0)
       {
         char * val;
@@ -372,25 +370,23 @@ CSAHeader::LoadFromDataElement(const DataElement & de)
         }
         val[len] = 0;
         ss.read(val, len);
-#ifdef MDCM_VALIDATE_LENGTH
         if (ss.gcount() != static_cast<std::streamsize>(len))
         {
           delete[] val;
           mdcmWarningMacro("Truncated CSA item value");
           return false;
         }
-#endif
         // MM: Print the value as if it was IS/DS or LO (ASCII)
         if (j != 0)
         {
           os << '\\';
         }
         os << val;
-#ifdef MDCM_VALIDATE_LENGTH
+        char     dummy[4];
+        uint32_t dummy_len = (4 - len % 4) % 4;
+        ss.read(dummy, dummy_len);
+        if ((Settings::GetCheckLength()))
         {
-          char     dummy[4];
-          uint32_t dummy_len = (4 - len % 4) % 4;
-          ss.read(dummy, dummy_len);
           if (dummy_len && ss.gcount() != static_cast<std::streamsize>(dummy_len))
           {
             delete[] val;
@@ -398,7 +394,6 @@ CSAHeader::LoadFromDataElement(const DataElement & de)
             return false;
           }
         }
-#endif
         delete[] val;
       }
     }
