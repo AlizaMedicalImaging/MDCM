@@ -100,10 +100,13 @@ public:
             static_cast<uint64_t>(end - cur) < static_cast<uint32_t>(ValueLengthField))
         {
           mdcmAlwaysWarnMacro(
-            "The \"Value Length\" of the fragment is " <<
-            static_cast<double>(ValueLengthField) / (1024.0 * 1024.0) <<
-            " MB and exceeds the remaining stream size; the file will be rejected.");
-          throw ParseLengthException();
+                "The \"Value Length\" of the fragment is " <<
+                static_cast<double>(ValueLengthField) / (1024.0 * 1024.0) <<
+                " MB and exceeds the remaining stream size; the file will be rejected.");
+          ValueField = bv;
+          ParseException pe;
+          pe.SetLastElement(*this);
+          throw pe;
         }
       }
     }
