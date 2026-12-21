@@ -37,6 +37,7 @@ endif()
 
 set(Common_SRCS
   mdcmVersion.cxx
+  mdcmSettings.cxx
   mdcmEvent.cxx
   mdcmBase64.cxx
   mdcmSHA1.cxx
