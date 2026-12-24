@@ -23,7 +23,6 @@
 #define MDCM_CHARLS_H
 
 #include "mdcmTypes.h"
-
 #ifdef MDCM_USE_SYSTEM_CHARLS
 #include <charls.h>
 #else
