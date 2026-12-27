@@ -41,6 +41,16 @@ namespace mdcm
  * MDCM will not produce warning for non-alphabetical order.
  *
  */
+
+enum class ReaderErrorCode : uint16_t
+{
+  NoError = 0,
+  NoFile = 1,
+  CheckVLFailed = 2,
+  DepthLimit = 3,
+  OtherError = 999
+};
+
 class MDCM_EXPORT Reader
 {
 public:
@@ -83,9 +93,11 @@ public:
   // Use native std::streampos / std::streamoff directly from the stream from C++
   size_t GetStreamCurrentPosition() const;
 #endif
+  ReaderErrorCode GetReaderErrorCode() const;
 
 protected:
   SmartPointer<File> F;
+  ReaderErrorCode error_code{};
 
 private:
   template <typename T_Caller>
