@@ -29,16 +29,10 @@ namespace mdcm
 {
 /**
  * Reader
- *
- * This class is a non-validating reader, it will only performs well-
- * formedness check only, and to some extent catch known error (non
- * well-formed document).
- *
  * A DataSet DOES NOT contains group 0x0002 (see FileMetaInformation)
  *
- * This is really a DataSet reader. This will not make sure the dataset conform
+ * This is really a DataSet reader; will not make sure the dataset conform
  * to any IOD at all.
- * MDCM will not produce warning for non-alphabetical order.
  *
  */
 
