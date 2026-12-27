@@ -12,7 +12,7 @@ the attributes seem to be valid and they are not really used in MDCM.
 1.
 It is recommended to update DICOM version in Part6.xsl before to
 have correct version in generated Part6.xml,
-(search the line '<dicts edition=', e.g. <dicts edition="2026b">).
+(search the line '<dicts edition=', e.g. <dicts edition="2026e">).
 
 
 xsltproc Part6.xsl part06.xml > Part6.xml
