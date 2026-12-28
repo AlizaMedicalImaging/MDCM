@@ -59,6 +59,7 @@ bool get_DS_VM1_value(const mdcm::DataSet & ds, const mdcm::Tag t, double & resu
     str = std::string(bv->GetPointer(), bv->GetLength());
     const auto is_padding = [](unsigned char c)
     {
+      // '\0' shouldn't be in DS, but may be present in erroneous datasets
       return c == ' ' || c == '\0';
     };
     const auto first = std::find_if_not(str.begin(), str.end(), is_padding);
@@ -73,8 +74,7 @@ bool get_DS_VM1_value(const mdcm::DataSet & ds, const mdcm::Tag t, double & resu
   {
     return false;
   }
-  if (str.find('x') != std::string::npos ||
-      str.find('X') != std::string::npos)
+  if (str.find('x') != std::string::npos || str.find('X') != std::string::npos)
   {
     // Hex is not allowed for DS
     return false;
