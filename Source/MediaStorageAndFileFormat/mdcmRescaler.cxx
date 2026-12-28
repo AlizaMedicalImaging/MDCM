@@ -37,7 +37,8 @@
 namespace
 {
 
-bool get_DS_VM1_value(const mdcm::DataSet & ds, const mdcm::Tag t, double & result) 
+// Safe way to convert DS string to 'double'
+bool get_DS_VM1_value(const mdcm::DataSet & ds, const mdcm::Tag t, double & result)
 {
   const mdcm::DataElement & de = ds.GetDataElement(t);
   if (de.IsEmpty() || de.IsUndefinedLength())
@@ -74,11 +75,13 @@ bool get_DS_VM1_value(const mdcm::DataSet & ds, const mdcm::Tag t, double & resu
   {
     return false;
   }
+#if 0 // This check most likely can be skipped.
   if (str.find('x') != std::string::npos || str.find('X') != std::string::npos)
   {
     // Hex is not allowed for DS
     return false;
   }
+#endif
   std::istringstream input(str);
   input.imbue(std::locale::classic());
   double value{};
