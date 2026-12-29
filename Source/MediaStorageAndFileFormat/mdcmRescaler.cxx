@@ -606,10 +606,10 @@ RescalerEnhancedUtils::GetPerFrameRescalers(const DataSet & ds, const PixelForma
   std::vector<Rescaler> rescalers;
   for (size_t i = 0; i < num_items; ++i)
   {
-    const Item &                         item = sq->GetItem(i + 1);
-    const DataSet &                      nds = item.GetNestedDataSet();
-    const DataElement &                  pixel_transf_de = nds.GetDataElement(Tag(0x0028, 0x9145));
-    const SmartPointer<SequenceOfItems>  pixel_transf_sq = pixel_transf_de.GetValueAsSQ();
+    const Item &                        item = sq->GetItem(i + 1);
+    const DataSet &                     nds = item.GetNestedDataSet();
+    const DataElement &                 pixel_transf_de = nds.GetDataElement(Tag(0x0028, 0x9145));
+    const SmartPointer<SequenceOfItems> pixel_transf_sq = pixel_transf_de.GetValueAsSQ();
     if (!pixel_transf_sq || pixel_transf_sq->GetNumberOfItems() != 1)
     {
       return {};
@@ -639,16 +639,50 @@ RescalerEnhancedUtils::GetPerFrameRescalers(const DataSet & ds, const PixelForma
   return rescalers;
 }
 
-/* TODO
 std::vector<Rescaler>
 RescalerEnhancedUtils::GetPerFrameRescalersRWV(const DataSet & ds,
                                                const PixelFormat & pf,
                                                const std::string pref_unit,
                                                std::string & used_unit)
 {
-  return {};
+  const DataElement & de = ds.GetDataElement(Tag(0x5200, 0x9230));
+  const SmartPointer<SequenceOfItems> sq = de.GetValueAsSQ();
+  if (!sq)
+  {
+    return {};
+  }
+  const size_t num_items = sq->GetNumberOfItems();
+  if (num_items == 0)
+  {
+    return {};
+  }
+  std::vector<Rescaler> rescalers;
+  for (size_t i = 0; i < num_items; ++i)
+  {
+    const Item &                        item = sq->GetItem(i + 1);
+    const DataSet &                     nds = item.GetNestedDataSet();
+    const DataElement &                 rwvm_de = nds.GetDataElement(Tag(0x0040, 0x9096));
+    const SmartPointer<SequenceOfItems> rwvm_sq = rwvm_de.GetValueAsSQ();
+    if (!rwvm_sq || rwvm_sq->GetNumberOfItems() == 0)
+    {
+      return {};
+    }
+    const size_t num_rwvm = rwvm_sq->GetNumberOfItems();
+    if (num_rwvm == 0)
+    {
+      return {};
+    }
+    for (size_t j = 0; j < num_rwvm; ++j)
+    {
+      const Item &    rwvm_item = rwvm_sq->GetItem(j + 1);
+      const DataSet & rwvm_ds = rwvm_item.GetNestedDataSet();
+      double          intercept{};
+      double          slope{};
+	  // TODO
+    }
+  }
+  return rescalers;
 }
-*/
 
 PixelFormat::ScalarType
 RescalerEnhancedUtils::ComputePixelType(std::vector<mdcm::Rescaler> & r)

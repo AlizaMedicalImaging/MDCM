@@ -90,17 +90,15 @@ public:
   // This function only uses per-frame group, shared group must be checked separately.
   static std::vector<Rescaler>
   GetPerFrameRescalers(const DataSet &, const PixelFormat &);
-/* TODO
   static std::vector<Rescaler>
+  // Use slope/intercept from RWVM, only uses per-frame group
   GetPerFrameRescalersRWV(const DataSet &,
                           const PixelFormat &,
                           // prefer unit, e.g. g/ml{SUVbw},
-                          // 1st unit will taken if empty or not found
+                          // 1st unit will be taken if empty or not found
                           const std::string,
-                          // used unit, specially for PET
+                          // used unit
                           std::string &);
-*/
-  // It may be a good idea to simply prefer FLOAT64 for PET
   static PixelFormat::ScalarType
   ComputePixelType(std::vector<Rescaler> &);
 };
