@@ -663,7 +663,7 @@ RescalerEnhancedUtils::GetPerFrameRescalersRWV(const DataSet & ds,
     const DataSet &                     nds = item.GetNestedDataSet();
     const DataElement &                 rwvm_de = nds.GetDataElement(Tag(0x0040, 0x9096));
     const SmartPointer<SequenceOfItems> rwvm_sq = rwvm_de.GetValueAsSQ();
-    if (!rwvm_sq || rwvm_sq->GetNumberOfItems() == 0)
+    if (!rwvm_sq)
     {
       return {};
     }
