@@ -573,7 +573,11 @@ ImageCodec::DoPlanarConfiguration(std::istream & is, std::ostream & os)
   // US-RGB-8-epicard.dcm
   assert(buf_size % 3 == 0);
   const size_t size = buf_size / 3;
-  char *       copy;
+  const size_t nbytes =
+    static_cast<size_t>(PF.GetPixelSize()) / PF.GetSamplesPerPixel();
+  assert(nbytes > 0);
+  assert(size % nbytes == 0);
+  char * copy;
   try
   {
     copy = new char[buf_size];
@@ -587,11 +591,14 @@ ImageCodec::DoPlanarConfiguration(std::istream & is, std::ostream & os)
   const char * g = dummy_buffer + size;
   const char * b = dummy_buffer + size + size;
   char *       p = copy;
-  for (size_t j = 0; j < size; ++j)
+  for (size_t j = 0; j < size / nbytes; ++j)
   {
-    *(p++) = *(r++);
-    *(p++) = *(g++);
-    *(p++) = *(b++);
+    for (size_t k = 0; k < nbytes; ++k)
+      *(p++) = *(r++);
+    for (size_t k = 0; k < nbytes; ++k)
+      *(p++) = *(g++);
+    for (size_t k = 0; k < nbytes; ++k)
+      *(p++) = *(b++);
   }
   delete[] dummy_buffer;
   os.write(copy, buf_size);
