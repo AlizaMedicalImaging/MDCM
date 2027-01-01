@@ -660,7 +660,7 @@ RLECodec::Code(const DataElement & in, DataElement & out)
         return false;
     }
     std::stringstream os;
-    os.write(reinterpret_cast<char *>(&header), sizeof(header));
+    header.Write(os);
     const std::string str = os.str() + datastr;
     assert(!str.empty());
     Fragment frag;
