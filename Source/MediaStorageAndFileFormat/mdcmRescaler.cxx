@@ -672,13 +672,18 @@ RescalerEnhancedUtils::GetPerFrameRescalersRWV(const DataSet & ds,
     {
       return {};
     }
+    struct rwvm
+    {
+      double intercept{};
+      double slope{};
+      std::string unit;
+    };
+    std::vector<rwvm> rwvms;
     for (size_t j = 0; j < num_rwvm; ++j)
     {
       const Item &    rwvm_item = rwvm_sq->GetItem(j + 1);
       const DataSet & rwvm_ds = rwvm_item.GetNestedDataSet();
-      double          intercept{};
-      double          slope{};
-	  // TODO
+      // TODO
     }
   }
   return rescalers;
