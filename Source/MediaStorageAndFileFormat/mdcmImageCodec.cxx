@@ -656,41 +656,52 @@ ImageCodec::DoPaddedCompositePixelCode(std::istream & is, std::ostream & os)
   is.read(dummy_buffer, buf_size);
   is.seekg(start, std::ios::beg);
   assert(!(buf_size % 2));
-  bool ret = true;
-  if (GetPixelFormat().GetBitsAllocated() == 16)
+  bool ret{true};
+  const size_t nsamples = GetPixelFormat().GetSamplesPerPixel();
+  if (!(nsamples == 3 || nsamples == 1))
   {
-    for (size_t i = 0; i < buf_size / 2; ++i)
-    {
-#ifdef MDCM_WORDS_BIGENDIAN
-      os.write(dummy_buffer + i, 1);
-      os.write(dummy_buffer + i + buf_size / 2, 1);
-#else
-      os.write(dummy_buffer + i + buf_size / 2, 1);
-      os.write(dummy_buffer + i, 1);
-#endif
-    }
+    delete[] dummy_buffer;
+    return false;
   }
-  else if (GetPixelFormat().GetBitsAllocated() == 32)
+  const size_t plane_size = buf_size / nsamples;
+  for (size_t s = 0; s < nsamples; ++s)
   {
-    assert(!(buf_size % 4));
-    for (size_t i = 0; i < buf_size / 4; ++i)
+    const char * plane = dummy_buffer + s * plane_size;
+    if (GetPixelFormat().GetBitsAllocated() == 16)
     {
+      for (size_t i = 0; i < plane_size / 2; ++i)
+      {
 #ifdef MDCM_WORDS_BIGENDIAN
-      os.write(dummy_buffer + i, 1);
-      os.write(dummy_buffer + i + 1 * buf_size / 4, 1);
-      os.write(dummy_buffer + i + 2 * buf_size / 4, 1);
-      os.write(dummy_buffer + i + 3 * buf_size / 4, 1);
+        os.write(plane + i, 1);
+        os.write(plane + i + plane_size / 2, 1);
 #else
-      os.write(dummy_buffer + i + 3 * buf_size / 4, 1);
-      os.write(dummy_buffer + i + 2 * buf_size / 4, 1);
-      os.write(dummy_buffer + i + 1 * buf_size / 4, 1);
-      os.write(dummy_buffer + i, 1);
+        os.write(plane + i + plane_size / 2, 1);
+        os.write(plane + i, 1);
 #endif
+      }
     }
-  }
-  else
-  {
-    ret = false;
+    else if (GetPixelFormat().GetBitsAllocated() == 32)
+    {
+      assert(!(plane_size % 4));
+      for (size_t i = 0; i < plane_size / 4; ++i)
+      {
+#ifdef MDCM_WORDS_BIGENDIAN
+        os.write(plane + i, 1);
+        os.write(plane + i + 1 * plane_size / 4, 1);
+        os.write(plane + i + 2 * plane_size / 4, 1);
+        os.write(plane + i + 3 * plane_size / 4, 1);
+#else
+        os.write(plane + i + 3 * plane_size / 4, 1);
+        os.write(plane + i + 2 * plane_size / 4, 1);
+        os.write(plane + i + 1 * plane_size / 4, 1);
+        os.write(plane + i, 1 );
+#endif
+      }
+    }
+    else
+    {
+      ret = false;
+    }
   }
   delete[] dummy_buffer;
   return ret;
