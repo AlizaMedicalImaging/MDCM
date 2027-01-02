@@ -613,8 +613,8 @@ ImageCodec::DoSimpleCopy(std::istream & is, std::ostream & os)
   std::streampos start = is.tellg();
   assert(0 - start == 0);
   is.seekg(0, std::ios::end);
-  size_t buf_size = is.tellg();
-  char * dummy_buffer;
+  const size_t buf_size = is.tellg();
+  char *       dummy_buffer;
   try
   {
      dummy_buffer = new char[buf_size];
@@ -642,8 +642,8 @@ ImageCodec::DoPaddedCompositePixelCode(std::istream & is, std::ostream & os)
   std::streampos start = is.tellg();
   assert(0 - start == 0);
   is.seekg(0, std::ios::end);
-  size_t buf_size = is.tellg();
-  char * dummy_buffer;
+  const size_t buf_size = is.tellg();
+  char *       dummy_buffer;
   try
   {
      dummy_buffer = new char[buf_size];
